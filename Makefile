@@ -1,0 +1,9 @@
+.PHONY: build test vet generate
+build:
+	go build ./...
+test:
+	go test ./...
+vet:
+	go vet ./...
+generate:
+	./scripts/generate-api.sh

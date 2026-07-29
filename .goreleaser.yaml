@@ -1,0 +1,40 @@
+version: 2
+before:
+  hooks:
+    - go mod tidy
+    - sh -c 'mkdir -p completions && go run . completion bash > completions/1p.bash'
+    - sh -c 'go run . completion zsh > completions/_1p'
+    - sh -c 'go run . completion fish > completions/1p.fish'
+builds:
+  - main: .
+    ldflags:
+      - -X github.com/liyown/1panel-cli/cmd.version={{.Version}}
+      - -X github.com/liyown/1panel-cli/cmd.commit={{.Commit}}
+      - -X github.com/liyown/1panel-cli/cmd.buildDate={{.Date}}
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    ignore:
+      - goos: windows
+        goarch: arm64
+archives:
+  - formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files:
+      - completions/*
+checksum:
+  name_template: checksums.txt
+changelog:
+  sort: asc
+brews:
+  - repository:
+      owner: liyown
+      name: homebrew-tap
+    homepage: https://github.com/liyown/1panel-cli
+    description: Remote command-line client for 1Panel V2
+    install: |
+      bin.install "1p"
+      bash_completion.install "completions/1p.bash" => "1p"
+      zsh_completion.install "completions/_1p"
+      fish_completion.install "completions/1p.fish"
